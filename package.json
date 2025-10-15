@@ -1,0 +1,105 @@
+{
+  "name": "manim-helper",
+  "publisher": "stormtorch",
+  "displayName": "manim helper",
+  "description": "the skibidi manim workflow",
+  "version": "0.0.3",
+  "engines": {
+    "vscode": "^1.94.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "Manim Helper Config",
+      "properties": {
+        "manimHelper.manimglPath": {
+          "type": "string",
+          "default": "manimgl",
+          "description": "Path to the manimgl executable. Useful if you have a virtual environment."
+        },
+        "manimHelper.checkpointCommentPrefix": {
+          "type": "string",
+          "default": "",
+          "description": "A special prefix reserved for comments that checkpoint_paste() can jump to. Comments without this prefix (e.g. commented-out code) will be ignored. If left blank, checkpoint_paste() will jump back to the last commented line."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "extension.manimRunScene",
+        "title": "Starts a new ManimGL window at the current line."
+      },
+      {
+        "command": "extension.manimCheckpointPaste",
+        "title": "Sends checkpoint_paste() to terminal"
+      },
+      {
+        "command": "extension.manimRecordedCheckpointPaste",
+        "title": "Sends checkpoint_paste(record=True) to terminal"
+      },
+      {
+        "command": "extension.manimSkippedCheckpointPaste",
+        "title": "Sendis checkpoint_paste(skip=True) to terminal"
+      },
+      {
+        "command": "extension.manimExit",
+        "title": "Closes the iPython terminal and ManimGL window."
+      },
+      {
+        "command": "extension.manimStopRendering",
+        "title": "Stop the rendering by pasting Ctrl+C into the iPython terminal."
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "extension.manimRunScene",
+        "key": "ctrl+alt+r",
+        "when": "editorTextFocus && editorLangId == 'python'"
+      },
+      {
+        "command": "extension.manimCheckpointPaste",
+        "key": "alt+r",
+        "when": "editorTextFocus && editorLangId == 'python'"
+      },
+      {
+        "command": "extension.manimExit",
+        "key": "ctrl+alt+e",
+        "when": "editorTextFocus && editorLangId == 'python'"
+      },
+      {
+        "command": "extension.manimStopRendering",
+        "key": "alt+x",
+        "when": "editorTextFocus && editorLangId == 'python'"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "webpack",
+    "watch": "webpack --watch",
+    "package": "webpack --mode production --devtool hidden-source-map",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "npm run compile-tests && npm run compile && npm run lint",
+    "lint": "eslint src",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.94.0",
+    "@types/mocha": "^10.0.8",
+    "@types/node": "20.x",
+    "@typescript-eslint/eslint-plugin": "^8.7.0",
+    "@typescript-eslint/parser": "^8.7.0",
+    "eslint": "^9.11.1",
+    "typescript": "^5.6.2",
+    "ts-loader": "^9.5.1",
+    "webpack": "^5.95.0",
+    "webpack-cli": "^5.1.4",
+    "@vscode/test-cli": "^0.0.10",
+    "@vscode/test-electron": "^2.4.1"
+  }
+}
