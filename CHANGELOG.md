@@ -1,5 +1,9 @@
 # Change Log
 
+## 0.1.1
+
+- README: states that only ManimGL is supported and drops setup-specific notes.
+
 ## 0.1.0
 
 Catches up with 3b1b's current Sublime plugin and ManimGL.

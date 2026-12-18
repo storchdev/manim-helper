@@ -4,7 +4,7 @@
   "displayName": "manim helper",
   "description": "3b1b's ManimGL interactive workflow (run at line, checkpoint_paste, reload, render) for VS Code",
   "license": "MIT",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "engines": {
     "vscode": "^1.93.0"
   },
@@ -77,7 +77,7 @@
         "manimHelper.blockIndicators": {
           "type": "boolean",
           "default": true,
-          "description": "While a manimgl session is open, mark the lines the checkpoint paste would send, and show \u21ba after checkpoint comments that have a saved state (pasting them again rewinds the scene)."
+          "description": "While a manimgl session is open, mark the lines the checkpoint paste would send, and show ↺ after checkpoint comments that have a saved state (pasting them again rewinds the scene)."
         }
       }
     },
