@@ -16,7 +16,7 @@ Catches up with 3b1b's current Sublime plugin and ManimGL.
 - Exit sends Ctrl+C then `quit`, and keeps the terminal.
 - `.venv/bin/manimgl` is found automatically, and beats a `manimglPath` from User settings. A configured path that doesn't exist on this machine (e.g. synced from Linux to Windows) is ignored with a warning. PowerShell gets `&` before a quoted executable.
 - Commands are grouped under **Manim:** in the Command Palette.
-- New keybinding: `Ctrl+Shift+Alt+R` = `checkpoint_paste(skip=True)`. It avoids `Alt+Shift+R`, which tiling WMs (GlazeWM, i3/sway with Alt) commonly take. The record paste has no default key. Existing keybindings are unchanged.
+- New keybinding: `Ctrl+Shift+Alt+R` = `checkpoint_paste(skip=True)`. The record paste has no default key. Existing keybindings are unchanged.
 - Tooling: esbuild instead of webpack, TypeScript 6, ESLint 10 flat config, unit tests with `node --test`, and `sample/` (a uv project) for F5 debugging.
 
 ## 0.0.3

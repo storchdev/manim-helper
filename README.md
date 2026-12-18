@@ -2,6 +2,8 @@
 
 3Blue1Brown's interactive [ManimGL](https://github.com/3b1b/manim) workflow in VS Code: the same commands as Grant Sanderson's [Sublime plugin](https://github.com/3b1b/videos/tree/master/sublime_custom_commands), plus a few extras.
 
+This extension works only with ManimGL. Manim Community (`manim`) and ManimGX are not supported.
+
 ## Usage
 
 | Keys | Command |
@@ -16,16 +18,6 @@
 | (unbound) | Reload scene at cursor (Run already does this when a session is open). |
 
 On macOS, Ctrl and Alt are the Ctrl and Option keys. The keys apply only while typing in a Python file. In Python files, `Alt+R` replaces VS Code's regex toggle in the Find widget.
-
-**Tiling window managers** (GlazeWM, and i3/sway with Alt as the modifier) take `Alt+R` for resize mode before VS Code sees it. In that case, rebind the paste in `keybindings.json`, for example to `Shift+Enter`, Jupyter's "run cell" key:
-
-```jsonc
-{ "key": "shift+enter", "command": "extension.manimCheckpointPaste", "when": "editorTextFocus && editorLangId == 'python'" },
-{ "key": "ctrl+shift+enter", "command": "extension.manimSkippedCheckpointPaste", "when": "editorTextFocus && editorLangId == 'python'" },
-{ "key": "alt+r", "command": "-extension.manimCheckpointPaste" },
-```
-
-Your own bindings take precedence over the Python extension's `Shift+Enter` (*Run Selection in Python Terminal*) and VS Code's `Ctrl+Shift+Enter` (*Insert Line Above*).
 
 To use 3b1b's own Sublime keys on a Mac, add these to `keybindings.json`:
 
@@ -51,7 +43,7 @@ A selected single line that isn't a comment is typed into IPython as-is, the sam
 
 ## Setup
 
-Use ManimGL (3b1b's), not Manim Community. With [uv](https://docs.astral.sh/uv/):
+Install ManimGL with [uv](https://docs.astral.sh/uv/):
 
 ```sh
 uv venv && uv pip install "manimgl @ git+https://github.com/3b1b/manim"
@@ -79,9 +71,3 @@ If `.venv/bin/manimgl` (Windows: `.venv\Scripts\manimgl.exe`) exists next to the
 - The extension can only tell when manimgl exits if VS Code [terminal shell integration](https://code.visualstudio.com/docs/terminal/shell-integration) is active, which is the default for bash, zsh, fish and pwsh. Without it, Run Scene always restarts instead of reloading.
 - `reload()` keeps the scene that was launched. Run Scene in a *different* class therefore quits and starts a new session.
 
-## Other engines
-
-This extension targets ManimGL. For reference:
-
-- **Manim Community** (`manim`, v0.22) has no `-se <line>` or `checkpoint_paste`. Its closest equivalent is calling `self.interactive_embed()` in your scene and running with `--renderer=opengl`. An IPython shell opens with `play`/`add`/`rerun`, but without checkpoints.
-- **ManimGX** (Rust + wgpu, Manim CE's API) works by saving and watching rather than through a REPL. `manimgx preview scene.py` replays the scene in a window on every save, `manimgx render` writes an MP4, and `manimgx inspect` writes storyboards.
