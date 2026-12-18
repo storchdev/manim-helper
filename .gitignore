@@ -1,3 +1,7 @@
-node_modules/ 
+node_modules/
 dist/
-*.vsix 
+out/
+*.vsix
+sample/.venv/
+sample/videos/
+__pycache__/

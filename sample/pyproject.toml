@@ -1,0 +1,15 @@
+[project]
+name = "manim-helper-sample"
+version = "0.0.0"
+description = "Scratch ManimGL project for developing the manim-helper extension (F5 opens this folder)."
+requires-python = ">=3.11,<3.14"
+# av: needed by manimlib (VideoMobject) but missing from its setup.cfg install_requires.
+dependencies = ["manimgl>=1.7.2", "av"]
+
+[tool.uv]
+package = false
+
+# The PyPI release (1.7.2) imports pkg_resources, which current setuptools no longer
+# ships; upstream main has the fix (and is what 3b1b runs).
+[tool.uv.sources]
+manimgl = { git = "https://github.com/3b1b/manim" }

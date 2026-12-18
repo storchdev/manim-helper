@@ -2,58 +2,156 @@
   "name": "manim-helper",
   "publisher": "stormtorch",
   "displayName": "manim helper",
-  "description": "the skibidi manim workflow",
-  "version": "0.0.3",
+  "description": "3b1b's ManimGL interactive workflow (run at line, checkpoint_paste, reload, render) for VS Code",
+  "license": "MIT",
+  "version": "0.1.0",
   "engines": {
-    "vscode": "^1.94.0"
+    "vscode": "^1.93.0"
   },
   "categories": [
+    "Programming Languages",
+    "Visualization",
     "Other"
   ],
-  "activationEvents": [],
+  "activationEvents": [
+    "onLanguage:python"
+  ],
   "main": "./dist/extension.js",
   "contributes": {
     "configuration": {
-      "title": "Manim Helper Config",
+      "title": "Manim Helper",
       "properties": {
         "manimHelper.manimglPath": {
           "type": "string",
           "default": "manimgl",
-          "description": "Path to the manimgl executable. Useful if you have a virtual environment."
+          "markdownDescription": "Command that runs ManimGL, e.g. `uv run manimgl` or an absolute path. A `.venv/bin/manimgl` (Windows: `.venv\\\\Scripts\\\\manimgl.exe`) next to the file or in the workspace folder is preferred over a value from *User* settings; set this in *Workspace* settings to override it. A path that does not exist on this machine (e.g. synced from another OS) is ignored with a warning."
         },
         "manimHelper.checkpointCommentPrefix": {
           "type": "string",
           "default": "",
-          "description": "A special prefix reserved for comments that checkpoint_paste() can jump to. Comments without this prefix (e.g. commented-out code) will be ignored. If left blank, checkpoint_paste() will jump back to the last commented line."
+          "markdownDescription": "Only comments starting with this (after `#` and optional space) mark a checkpoint. Blank means any comment does. Setting it to e.g. `--` stops commented-out code from being picked up: write checkpoints as `# -- fade in the graph`."
+        },
+        "manimHelper.reloadOnRun": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "When a session for the same scene is already open, **Run Scene** sends `reload(line)` (keeps the window) instead of restarting manimgl. Needs terminal shell integration to know the session is still alive."
+        },
+        "manimHelper.pasteVia": {
+          "type": "string",
+          "enum": [
+            "file",
+            "clipboard"
+          ],
+          "default": "file",
+          "enumDescriptions": [
+            "Write the code to a temp file and point checkpoint_paste() at it. Works over Remote-WSL/SSH and leaves your clipboard alone.",
+            "Copy the code to the clipboard, like 3b1b's Sublime plugin. Breaks when VS Code's clipboard is not the one manimgl reads (Remote-WSL/SSH)."
+          ],
+          "description": "How checkpoint_paste() receives the code."
+        },
+        "manimHelper.terminalCwd": {
+          "type": "string",
+          "enum": [
+            "workspaceFolder",
+            "fileDirectory"
+          ],
+          "default": "workspaceFolder",
+          "markdownDescription": "Where the manimgl terminal starts. ManimGL reads `custom_config.yml` from here (3b1b/videos keeps it at the repo root)."
+        },
+        "manimHelper.renderArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "-w",
+            "--prerun"
+          ],
+          "markdownDescription": "Flags added by **Render Scene**, e.g. `--uhd`, `-o`, `--hd`."
+        },
+        "manimHelper.codeLens": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Show Run / Render above each top-level class in files that import `manimlib` or `manim_imports_ext`."
+        },
+        "manimHelper.blockIndicators": {
+          "type": "boolean",
+          "default": true,
+          "description": "While a manimgl session is open, mark the lines the checkpoint paste would send, and show \u21ba after checkpoint comments that have a saved state (pasting them again rewinds the scene)."
         }
       }
     },
     "commands": [
       {
         "command": "extension.manimRunScene",
-        "title": "Starts a new ManimGL window at the current line."
+        "title": "Run Scene at Cursor (or Reload)",
+        "category": "Manim",
+        "icon": "$(play)"
+      },
+      {
+        "command": "extension.manimReload",
+        "title": "Reload Scene at Cursor",
+        "category": "Manim"
       },
       {
         "command": "extension.manimCheckpointPaste",
-        "title": "Sends checkpoint_paste() to terminal"
-      },
-      {
-        "command": "extension.manimRecordedCheckpointPaste",
-        "title": "Sends checkpoint_paste(record=True) to terminal"
+        "title": "checkpoint_paste()",
+        "category": "Manim"
       },
       {
         "command": "extension.manimSkippedCheckpointPaste",
-        "title": "Sendis checkpoint_paste(skip=True) to terminal"
+        "title": "checkpoint_paste(skip=True)",
+        "category": "Manim"
       },
       {
-        "command": "extension.manimExit",
-        "title": "Closes the iPython terminal and ManimGL window."
+        "command": "extension.manimRecordedCheckpointPaste",
+        "title": "checkpoint_paste(record=True)",
+        "category": "Manim"
       },
       {
         "command": "extension.manimStopRendering",
-        "title": "Stop the rendering by pasting Ctrl+C into the iPython terminal."
+        "title": "Interrupt (Ctrl+C in IPython)",
+        "category": "Manim"
+      },
+      {
+        "command": "extension.manimExit",
+        "title": "Exit Session",
+        "category": "Manim"
+      },
+      {
+        "command": "extension.manimRender",
+        "title": "Render Scene to File",
+        "category": "Manim"
       }
     ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "extension.manimRunScene",
+          "when": "editorLangId == python"
+        },
+        {
+          "command": "extension.manimReload",
+          "when": "editorLangId == python"
+        },
+        {
+          "command": "extension.manimCheckpointPaste",
+          "when": "editorLangId == python"
+        },
+        {
+          "command": "extension.manimSkippedCheckpointPaste",
+          "when": "editorLangId == python"
+        },
+        {
+          "command": "extension.manimRecordedCheckpointPaste",
+          "when": "editorLangId == python"
+        },
+        {
+          "command": "extension.manimRender",
+          "when": "editorLangId == python"
+        }
+      ]
+    },
     "keybindings": [
       {
         "command": "extension.manimRunScene",
@@ -66,40 +164,53 @@
         "when": "editorTextFocus && editorLangId == 'python'"
       },
       {
-        "command": "extension.manimExit",
-        "key": "ctrl+alt+e",
+        "command": "extension.manimSkippedCheckpointPaste",
+        "key": "ctrl+shift+alt+r",
         "when": "editorTextFocus && editorLangId == 'python'"
       },
       {
         "command": "extension.manimStopRendering",
         "key": "alt+x",
         "when": "editorTextFocus && editorLangId == 'python'"
+      },
+      {
+        "command": "extension.manimExit",
+        "key": "ctrl+alt+e",
+        "when": "editorTextFocus && editorLangId == 'python'"
       }
     ]
   },
   "scripts": {
     "vscode:prepublish": "npm run package",
-    "compile": "webpack",
-    "watch": "webpack --watch",
-    "package": "webpack --mode production --devtool hidden-source-map",
-    "compile-tests": "tsc -p . --outDir out",
-    "watch-tests": "tsc -p . -w --outDir out",
-    "pretest": "npm run compile-tests && npm run compile && npm run lint",
+    "compile": "npm run check-types && node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "package": "npm run check-types && node esbuild.mjs --production",
+    "check-types": "tsc --noEmit",
     "lint": "eslint src",
-    "test": "vscode-test"
+    "test": "tsc -p tsconfig.test.json && node --test out/test/",
+    "vsix": "vsce package"
   },
   "devDependencies": {
-    "@types/vscode": "^1.94.0",
-    "@types/mocha": "^10.0.8",
-    "@types/node": "20.x",
-    "@typescript-eslint/eslint-plugin": "^8.7.0",
-    "@typescript-eslint/parser": "^8.7.0",
-    "eslint": "^9.11.1",
-    "typescript": "^5.6.2",
-    "ts-loader": "^9.5.1",
-    "webpack": "^5.95.0",
-    "webpack-cli": "^5.1.4",
-    "@vscode/test-cli": "^0.0.10",
-    "@vscode/test-electron": "^2.4.1"
+    "@types/node": "^20.19.0",
+    "@types/vscode": "1.93.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0"
+  },
+  "keywords": [
+    "manim",
+    "manimgl",
+    "3blue1brown",
+    "animation",
+    "checkpoint_paste"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/storchdev/manim-helper"
   }
 }
